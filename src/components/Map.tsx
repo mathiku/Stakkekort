@@ -58,12 +58,11 @@ const Map = () => {
   const [isMapOutdated, setIsMapOutdated] = useState<boolean>(false);
   const [routeInfo, setRouteInfo] = useState<RouteInfo>({ isVisible: false, points: [] });
   const [activeLayers, setActiveLayers] = useState<string[]>([
-    'skaermkort',  // Skærmkort
     'ao',          // AO
     'skovkort',    // Skovkort
-    'veje',        // Vejtema
-    'containermapsymbols', // Add map symbols initially since veje is active
-    'vejemapsymbols',      // Add map symbols initially since veje is active
+    'vejtemaview', // Vejtema (composite: vejtemaview + containermapsymbols + vejemapsymbols)
+    'containermapsymbols', // Vejtema component layer
+    'vejemapsymbols',      // Vejtema component layer
     'dynamicmappoints'     // Add new WMS stakke layer initially
   ]);
   const mapRef = useRef<L.Map | null>(null);
@@ -259,26 +258,27 @@ const Map = () => {
     setActiveLayers(prev => {
       const newLayers = new Set(prev);
       
-      if (layerId === 'veje') {
-        const mapSymbolLayers = ['containermapsymbols', 'vejemapsymbols'];
-        if (newLayers.has('veje')) {
-          // Remove Vejtema and map symbols
-          newLayers.delete('veje');
-          mapSymbolLayers.forEach(symbolLayer => newLayers.delete(symbolLayer));
+      if (layerId === 'vejtemaview') {
+        // Vejtema is a composite layer: vejtemaview + containermapsymbols + vejemapsymbols
+        const vejtemaComponentLayers = ['vejtemaview', 'containermapsymbols', 'vejemapsymbols'];
+        const isCurrentlyActive = vejtemaComponentLayers.every(layer => newLayers.has(layer));
+        
+        if (isCurrentlyActive) {
+          // Remove all Vejtema component layers
+          vejtemaComponentLayers.forEach(layer => newLayers.delete(layer));
         } else {
-          // Add Vejtema and map symbols
-          newLayers.add('veje');
-          mapSymbolLayers.forEach(symbolLayer => newLayers.add(symbolLayer));
+          // Add all Vejtema component layers
+          vejtemaComponentLayers.forEach(layer => newLayers.add(layer));
         }
       } else if (!['containermapsymbols', 'vejemapsymbols'].includes(layerId)) {
-        // Handle non-map-symbol layers normally
+        // Handle non-Vejtema component layers normally
         if (newLayers.has(layerId)) {
           newLayers.delete(layerId);
         } else {
           newLayers.add(layerId);
         }
       }
-      // Ignore direct toggling of map symbol layers as they're controlled by 'veje'
+      // Ignore direct toggling of Vejtema component layers as they're controlled by 'vejtemaview'
       
       return Array.from(newLayers);
     });
@@ -342,7 +342,15 @@ const Map = () => {
                 layers={layer.layers}
                 format="image/png"
                 transparent={true}
-                version={isMapSymbol ? '1.1.0' : layer.id === 'fredskov' ? '1.3.0' : '1.1.1'}
+                version={
+                  isMapSymbol
+                    ? '1.1.0'
+                    : layer.id === 'fredskov'
+                      ? '1.3.0'
+                      : (layer.id === 'vejtemaview' || layer.id === 'skovkortview')
+                        ? '1.1.0'
+                        : '1.1.1'
+                }
                 opacity={layer.id === 'skyggekort' ? 0.5 : 1}
                 zIndex={layer.drawOrder + 100}
                 params={{
@@ -351,7 +359,12 @@ const Map = () => {
                   buffer: 64,
                   tiled: true,
                   tilesorigin: '0,0',
-                  ...(layer.requiresPK && pk ? { CQL_FILTER: `pk='${pk}'` } : {}),
+                  // Pass AO identifier differently depending on layer:
+                  // - For VejtemaViewDynamic and SkovkortViewDynamic we must use viewparams=uuid:<pk>
+                  // - For other PK-gated layers we fall back to CQL_FILTER
+                  ...(((layer.id === 'vejtemaview' || layer.id === 'skovkortview') && pk)
+                    ? { viewparams: `uuid:${pk}` }
+                    : (layer.requiresPK && pk ? { CQL_FILTER: `pk='${pk}'` } : {})),
                   ...(layer.params || {})
                 }}
               />

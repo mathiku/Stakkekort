@@ -5,6 +5,7 @@ interface SiteInfo {
   workingsitename: string;
   workingsiteid: string;
   timestamp: string;
+  roadblock: string;
 }
 
 export const useSiteInfo = () => {
@@ -38,16 +39,16 @@ export const useSiteInfo = () => {
       try {
         // Try DynamicMapPoints first (has timestamp)
         const pointsData = await tryFetch('hdgis:DynamicMapPoints');
-        const { workingsitename, workingsiteid, timestamp } = pointsData.features[0].properties;
+        const { workingsitename, workingsiteid, timestamp, roadblock } = pointsData.features[0].properties;
         console.log('DynamicMapPoints properties:', pointsData.features[0].properties);
-        setSiteInfo({ workingsitename, workingsiteid, timestamp });
+        setSiteInfo({ workingsitename, workingsiteid, timestamp, roadblock: roadblock || '' });
       } catch (error) {
         try {
           // If DynamicMapPoints fails, try DynamicMapStands (no timestamp)
           const standsData = await tryFetch('hdgis:DynamicMapStands');
-          const { workingsitename, workingsiteid } = standsData.features[0].properties;
+          const { workingsitename, workingsiteid, roadblock } = standsData.features[0].properties;
           console.log('DynamicMapStands properties:', standsData.features[0].properties);
-          setSiteInfo({ workingsitename, workingsiteid, timestamp: '' });
+          setSiteInfo({ workingsitename, workingsiteid, timestamp: '', roadblock: roadblock || '' });
         } catch (fallbackError) {
           console.error('Error fetching site info:', fallbackError);
           setSiteInfo(null);

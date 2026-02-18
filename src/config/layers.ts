@@ -15,7 +15,7 @@ export const wmsLayers: WMSLayerConfig[] = [
   },
   {
    id: 'ortofoto',
-   name: 'Ortofoto',
+   name: 'Luftfoto',
    url: 'https://api.dataforsyningen.dk/orto_foraar_DAF',
    layers: 'orto_foraar',
    format: 'image/png',
@@ -52,17 +52,7 @@ export const wmsLayers: WMSLayerConfig[] = [
     format: 'image/png',
     transparent: true,
     requiresPK: true,
-    drawOrder: 11
-  },
-  {
-    id: 'skovkort',
-    name: 'Skovkort',
-    url: 'https://hdgis.gis.dk/geoserver/hdgis/wms',
-    layers: 'hdgis:SkovkortDynamicMaps',
-    format: 'image/png',
-    transparent: true,
-    requiresPK: true,
-    drawOrder: 5
+    drawOrder: 9
   },
   {
     id: 'beregnetrute',
@@ -75,14 +65,24 @@ export const wmsLayers: WMSLayerConfig[] = [
     drawOrder: 12
   },
   {
-    id: 'veje',
+    id: 'vejtemaview',
     name: 'Vejtema',
     url: 'https://hdgis.gis.dk/geoserver/hdgis/wms',
-    layers: 'hdgis:VejtemaDynamicMaps',
+    layers: 'hdgis:VejtemaViewDynamic',
     format: 'image/png',
     transparent: true,
     requiresPK: true,
-    drawOrder: 6
+    drawOrder: 7
+  },
+  {
+    id: 'skovkortview',
+    name: 'Skovkort',
+    url: 'https://hdgis.gis.dk/geoserver/hdgis/wms',
+    layers: 'hdgis:SkovkortViewDynamic',
+    format: 'image/png',
+    transparent: true,
+    requiresPK: true,
+    drawOrder: 9
   },
   {
     id: 'dynamicmappoints',
@@ -96,94 +96,5 @@ export const wmsLayers: WMSLayerConfig[] = [
     params: {
       styles: 'AOpoints' // Using the AOpoints style as shown in the GeoServer interface
     }
-  }/* ,
-  {
-    id: 'paragraf3',
-    name: 'Beskyttet natur §3',
-    url: 'https://arealeditering-dist-geo.miljoeportal.dk/geoserver/ows',
-    layers: 'dai:bes_naturtyper',
-    format: 'image/png',
-    transparent: true,
-    drawOrder: 1
-  },
-  {
-    id: 'naturhensyn',
-    name: 'Naturhensyn',
-    url: 'https://hdgis.gis.dk/geoserver/hdgis/wms',
-    layers: 'hdgis:NaturhensynDynamicMaps',
-    format: 'image/png',
-    transparent: true,
-    requiresPK: true,
-    drawOrder: 5
-  },
-  {
-    id: 'fortidsminder',
-    name: 'Fortidsminder',
-    url: 'https://www.kulturarv.dk/ffgeoserver/public/wms',
-    layers: 'fundogfortidsminder_punkt_fredet',
-    format: 'image/png',
-    transparent: true,
-    drawOrder: 1
-  },
-  {
-    id: 'diger',
-    name: 'Beskyttede sten- og jorddiger',
-    url: 'https://arealeditering-dist-geo.miljoeportal.dk/geoserver/wms',
-    layers: 'dai:bes_sten_jorddiger_2022',
-    format: 'image/png',
-    transparent: true,
-    drawOrder: 1
-  },
-  {
-    id: 'beskyttelseslinjer',
-    name: 'Beskyttelseslinjer',
-    url: 'https://www.kulturarv.dk/ffgeoserver/public/wms',
-    layers: 'fundogfortidsminder_areal_beskyttelse',
-    format: 'image/png',
-    transparent: true,
-    drawOrder: 1
-  },
-  {
-    id: 'fredninger',
-    name: 'Fredninger',
-    url: 'https://arealeditering-dist-geo.miljoeportal.dk/geoserver/wms',
-    layers: 'fredede_omr',
-    format: 'image/png',
-    transparent: true,
-    drawOrder: 1
-  },
-  {
-    id: 'fredskov',
-    name: 'Fredskov',
-    url: 'https://services.datafordeler.dk/MATRIKLEN2/MatGaeldendeOgForeloebigWMS/1.0.0/Wms',
-    layers: 'FredskovFlade_Gaeldende',
-    format: 'image/png',
-    transparent: true,
-    drawOrder: 15,
-    params: {
-      username: 'UFZLDDPIJS',
-      password: 'DAIdatafordel123'
-    }
-  },
-  {
-    id: 'natura2000',
-    name: 'Natura 2000',
-    url: 'https://miljoegis.mim.dk/wms',
-    layers: 'theme-pg-natura_2000_omraader',
-    format: 'image/png',
-    transparent: true,
-    drawOrder: 13,
-    params: {
-      servicename: 'miljoegis-natura2000_wms'
-    }
-  },
-  {
-    id: 'hnv',
-    name: 'HNV',
-    url: 'https://arld-extgeo.miljoeportal.dk/geoserver/ows',
-    layers: 'hnv:HNV2021_20210226',
-    format: 'image/png',
-    transparent: true,
-    drawOrder: 14
-  } */
+  }
 ];

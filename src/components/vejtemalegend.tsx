@@ -1,5 +1,4 @@
 // src/components/VejtemaLegend.tsx
-import React from 'react';
 
 const legendItems = [
   {
@@ -42,14 +41,15 @@ const legendItems = [
     ),
   },
   {
-    label: 'Andet',
+    label: 'Container',
     icon: (
       <span
         style={{
           display: 'inline-block',
           width: 16,
           height: 16,
-          background: '#bada55', // greenish
+          borderRadius: '50%',
+          background: '#0000FF', // blue
           marginRight: 8,
         }}
       />

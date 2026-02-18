@@ -3,6 +3,7 @@ import { WMSLayerConfig } from '../types/map';
 import { useSiteInfo } from '../hooks/useSiteInfo';
 import VejtemaLegend from './vejtemalegend';
 import StakkeLegend from './stakkelegend';
+import RerunButton from './ScheduleUpdateButton';
 
 interface LayerControlProps {
   layers: WMSLayerConfig[];
@@ -14,40 +15,33 @@ interface LayerControlProps {
   };
 }
 
-const LayerLegend: React.FC<{ layer: WMSLayerConfig }> = ({ layer }) => {
-  const legendUrl = `${layer.url}?service=WMS&request=GetLegendGraphic&version=1.1.1&format=image/png&layer=${layer.layers}`;
-  
-  return (
-    <div className="mt-1 ml-6">
-      <img src={legendUrl} alt={`Legend for ${layer.name}`} className="max-w-full" />
-    </div>
-  );
-};
+const LayerLegend: React.FC<{ layer: WMSLayerConfig }> = ({ layer }) =>
+  layer.id === 'stakke' ? <StakkeLegend /> : null;
 
-const SiteInfoHeader: React.FC<{ siteInfo: { workingsitename: string; workingsiteid: string; timestamp: string } }> = ({ siteInfo }) => (
-  <div className="px-4 pb-3">
-    <div className="mb-1">
+const SiteInfoHeader: React.FC<{ siteInfo: any }> = ({ siteInfo }) => (
+  <div className="px-4 py-2">
+    <div className="mb-2">
       <span className="block text-sm text-gray-500 mt-0.5 leading-tight">
-        Opgavenavn:
+        Arbejdsordre:
       </span>
       <span className="block text-sm text-gray-700 mt-0.5 leading-tight">
-        {siteInfo.workingsitename}
+        {siteInfo.workingsiteid || 'Ikke tilgængelig'}
       </span>
     </div>
-    <div className="mt-1.5">
+    <div className="mb-2">
       <span className="block text-sm text-gray-500 mt-0.5 leading-tight">
-        AO#:
+        Arbejdsplads:
       </span>
       <span className="block text-sm text-gray-700 mt-0.5 leading-tight">
-        {siteInfo.workingsiteid}
+        {siteInfo.workingsitename || 'Ikke tilgængelig'}
       </span>
     </div>
-    <div className="mt-1.5">
+    <div className="mb-2">
       <span className="block text-sm text-gray-500 mt-0.5 leading-tight">
-        Dato:
+        Adgangsinfo:
       </span>
       <span className="block text-sm text-gray-700 mt-0.5 leading-tight">
-        {siteInfo.timestamp ? new Date(siteInfo.timestamp).toLocaleDateString('da-DK') : 'Ikke tilgængelig'}
+        {siteInfo.roadblock || 'Ikke tilgængelig'}
       </span>
     </div>
   </div>
@@ -59,10 +53,11 @@ const LayerControl: React.FC<LayerControlProps> = ({
   onLayerToggle,
   routeInfo
 }) => {
-  const [isCollapsed, setIsCollapsed] = useState(window.innerWidth < 768);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const siteInfo = useSiteInfo();
+  const [isRerunQueued, setIsRerunQueued] = useState(false);
+  const [rerunMessage, setRerunMessage] = useState<string | null>(null);
 
-  // Filter out the map symbol layers
   const visibleLayers = layers.filter(
     layer => !['containermapsymbols', 'vejemapsymbols'].includes(layer.id)
   );
@@ -114,23 +109,32 @@ const LayerControl: React.FC<LayerControlProps> = ({
           {/* Other WMS layers (excluding the dynamicmappoints which is shown at top) */}
           {visibleLayers
             .filter(layer => layer.id !== 'dynamicmappoints')
-            .map((layer) => (
-            <div key={layer.id} className="flex items-start py-1">
-              <input
-                type="checkbox"
-                id={layer.id}
-                checked={activeLayers.includes(layer.id)}
-                onChange={() => onLayerToggle(layer.id)}
-                className="mt-1 mr-2.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-              />
-              <label htmlFor={layer.id} className="text-sm text-gray-700 leading-tight cursor-pointer">
-                {layer.name}
-              </label>
-              {layer.id === 'veje' && activeLayers.includes('veje') && (
-                <VejtemaLegend />
-              )}
-            </div>
-          ))}
+            .map((layer) => {
+              // For vejtemaview, check if all component layers are active
+              const isVejtemaActive = layer.id === 'vejtemaview' 
+                ? activeLayers.includes('vejtemaview') && 
+                  activeLayers.includes('containermapsymbols') && 
+                  activeLayers.includes('vejemapsymbols')
+                : activeLayers.includes(layer.id);
+              
+              return (
+                <div key={layer.id} className="flex items-start py-1">
+                  <input
+                    type="checkbox"
+                    id={layer.id}
+                    checked={isVejtemaActive}
+                    onChange={() => onLayerToggle(layer.id)}
+                    className="mt-1 mr-2.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <label htmlFor={layer.id} className="text-sm text-gray-700 leading-tight cursor-pointer">
+                    {layer.name}
+                  </label>
+                  {(layer.id === 'vejtemaview') && isVejtemaActive && (
+                    <VejtemaLegend />
+                  )}
+                </div>
+              );
+            })}
 
 
           {/* Route legend */}
@@ -141,6 +145,27 @@ const LayerControl: React.FC<LayerControlProps> = ({
             </div>
           )}
         </div>
+        
+        {/* Date field */}
+        {siteInfo && (
+          <div className="px-4 py-2 border-t border-gray-200">
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-gray-500">Dato for data:</span>
+              <span className="text-sm text-gray-700">
+                {siteInfo.timestamp ? new Date(siteInfo.timestamp).toLocaleString('da-DK', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'Ikke tilgængelig'}
+              </span>
+            </div>
+          </div>
+        )}
+        
+        {/* Re-run Button */}
+        <RerunButton 
+          isQueued={isRerunQueued}
+          setIsQueued={setIsRerunQueued}
+          message={rerunMessage}
+          setMessage={setRerunMessage}
+        />
+        
       </div>
     </div>
   );
