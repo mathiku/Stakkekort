@@ -1,27 +1,29 @@
 import { WMSLayerConfig } from '../types/map';
 
+const datafordelerApiKey = import.meta.env.VITE_DATAFORDELER_APIKEY;
+
 export const wmsLayers: WMSLayerConfig[] = [
   
   {
    id: 'skaermkort',
    name: 'Skærmkort',
-   url: 'https://api.dataforsyningen.dk/topo_skaermkort_DAF',
+   url: 'https://wms.datafordeler.dk/Dkskaermkort/topo_skaermkort/1.0.0/wms',
    layers: 'dtk_skaermkort',
    format: 'image/png',
    transparent: true,
    requiresPK: false,
-   token: '1b6805e6b4e3c9d04af49b8245ab7b20',
+   apikey: datafordelerApiKey,
    drawOrder: 0
   },
   {
    id: 'ortofoto',
    name: 'Luftfoto',
-   url: 'https://api.dataforsyningen.dk/orto_foraar_DAF',
+   url: 'https://wms.datafordeler.dk/GeoDanmarkOrto/orto_foraar/1.0.0/WMS',
    layers: 'orto_foraar',
    format: 'image/png',
    transparent: true,
    requiresPK: false,
-   token: '1b6805e6b4e3c9d04af49b8245ab7b20',
+   apikey: datafordelerApiKey,
    drawOrder: 1
   },
   {

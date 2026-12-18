@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useSiteInfo } from '../hooks/useSiteInfo';
+import { isMockPk } from '../config/mockPk';
 
 interface RerunButtonProps {
   isQueued: boolean;
@@ -62,6 +63,16 @@ const RerunButton: React.FC<RerunButtonProps> = ({
 
   if (!siteInfo) {
     return null;
+  }
+
+  if (isMockPk(pk)) {
+    return (
+      <div className="px-4 py-3 border-t border-gray-200">
+        <p className="text-xs text-center text-gray-500">
+          Mock-kort: dataopdatering er slået fra
+        </p>
+      </div>
+    );
   }
 
   return (

@@ -6,6 +6,7 @@ import '../styles/leaflet-overrides.css';  // Import our CSS overrides
 import LayerControl from './LayerControl';
 import { useMapPoints } from './MapPoints';
 import { wmsLayers } from '../config/layers';
+import { isMockPk, MOCK_BOUNDS } from '../config/mockPk';
 import L from 'leaflet';
 import 'proj4';
 import 'proj4leaflet';
@@ -54,6 +55,7 @@ interface RouteInfo {
 
 const Map = () => {
   const { pk } = useParams();
+  const mockMode = isMockPk(pk);
   const [error, setError] = useState<string | null>(null);
   const [isMapOutdated, setIsMapOutdated] = useState<boolean>(false);
   const [routeInfo, setRouteInfo] = useState<RouteInfo>({ isVisible: false, points: [] });
@@ -73,6 +75,12 @@ const Map = () => {
 
   useEffect(() => {
     if (!pk) return;
+
+    if (isMockPk(pk)) {
+      setIsMapOutdated(false);
+      setBounds(MOCK_BOUNDS);
+      return;
+    }
     
     const fetchFeatureInfo = async () => {
       const getWfsParams = (typeName: string) => ({
@@ -325,13 +333,14 @@ const Map = () => {
               zIndex={1}
               params={{
                 layers: layer.layers,
+                ...(layer.apikey ? { apikey: layer.apikey } : {}),
                 ...(layer.token ? { token: layer.token } : {})
               }}
             />
           ))}
         
         {/* Overlay WMS layers */}
-        {orderedLayers
+        {!mockMode && orderedLayers
           .filter(layer => layer.id !== 'ortofoto' && layer.id !== 'skaermkort')
           .map(layer => {
             const isMapSymbol = layer.id === 'containermapsymbols' || layer.id === 'vejemapsymbols';
@@ -383,7 +392,7 @@ const Map = () => {
         
         <LocationMarker />
         <MapLogo />
-        <DigerWMSLayer />
+        {!mockMode && <DigerWMSLayer />}
         <NavigateButton onRouteUpdate={(points) => setRouteInfo({ isVisible: true, points })} />
       </MapContainer>
     </div>
@@ -422,6 +431,11 @@ function LocationMarker() {
 
   useEffect(() => {
     if (!map || !pk) return;
+
+    if (isMockPk(pk)) {
+      setBounds(MOCK_BOUNDS);
+      return;
+    }
 
     const fetchFeatureInfo = async () => {
       const getWfsParams = (typeName: string) => ({

@@ -8,6 +8,7 @@ export interface WMSLayerConfig {
   drawOrder: number;
   requiresPK?: boolean;
   token?: string;
+  apikey?: string;
   params?: WMSParams;
 }
 

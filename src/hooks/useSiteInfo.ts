@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { isMockPk, MOCK_SITE_INFO } from '../config/mockPk';
 
 interface SiteInfo {
   workingsitename: string;
@@ -14,6 +15,11 @@ export const useSiteInfo = () => {
 
   useEffect(() => {
     if (!pk) return;
+
+    if (isMockPk(pk)) {
+      setSiteInfo(MOCK_SITE_INFO);
+      return;
+    }
 
     const fetchSiteInfo = async () => {
       const getWfsParams = (typeName: string) => ({
